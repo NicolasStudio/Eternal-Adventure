@@ -97,9 +97,9 @@ export default class Game {
 
     // Chamado tanto no boot (sessão já logada — inclusive uma 2ª aba da
     // MESMA conta, já que a sessão do Firebase Auth persiste sozinha)
-    // quanto logo após um login/cadastro bem-sucedido em LoginScreen: se
-    // já existe save na nuvem, entra direto no jogo; senão manda pra
-    // Home criar personagem (fluxo de "Novo Jogo" continua igual).
+    // quanto logo após um login/cadastro bem-sucedido em LoginScreen:
+    // carrega a conta e abre a Home, onde o jogador escolhe "Continuar"
+    // (um dos personagens) ou "Novo Jogo".
     //
     // Antes de qualquer coisa, reivindica a sessão única da conta — igual
     // ao WhatsApp Web: se já tem outra aba/dispositivo ativo, pergunta se
@@ -161,13 +161,15 @@ export default class Game {
             SaveService.saveToCloud(user.uid, container);
         }
 
-        // Entra direto no último personagem usado; sem personagem, Home.
+        // Sempre abre a Home: com personagem, o jogador escolhe em
+        // "Continuar" qual deles jogar (a conta tem mais de um slot);
+        // sem personagem, cria em "Novo Jogo". O persist() grava a conta
+        // no localStorage, que é o que libera o botão Continuar.
         if (container && SaveService.hasCharacter(container, container.activeSlot)) {
             SaveService.persist(container);
-            SaveService.applyLoadedData(this, container.activeSlot);
-        } else {
-            this.showScreen("home");
         }
+
+        this.showScreen("home");
 
     }
 
